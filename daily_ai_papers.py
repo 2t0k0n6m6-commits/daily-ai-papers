@@ -249,10 +249,13 @@ def fetch_hf_daily_papers(target_date: dt.date, lookback_days: int = 3) -> list[
     papers: list[Paper] = []
     seen_ids: set[str] = set()
 
+    # Clamp to UTC today so JST (+9h) never queries a future UTC date (which returns 400)
+    base_date = min(target_date, dt.datetime.now(UTC).date())
+
     # Always query latest endpoint first, then date-specific endpoints for lookback
     urls: list[str] = ["https://huggingface.co/api/daily_papers"]
     for delta in range(lookback_days):
-        d = target_date - dt.timedelta(days=delta)
+        d = base_date - dt.timedelta(days=delta)
         urls.append(f"https://huggingface.co/api/daily_papers?date={d.isoformat()}")
 
     for url in urls:
@@ -281,7 +284,7 @@ def fetch_hf_daily_papers(target_date: dt.date, lookback_days: int = 3) -> list[
             ai_summary = clean_whitespace(str(p_obj.get("ai_summary") or item.get("ai_summary") or ""))
             upvotes = int(p_obj.get("upvotes") or item.get("upvotes") or 0)
             published_raw = str(p_obj.get("publishedAt") or item.get("publishedAt") or "")
-            published_date = published_raw[:10] if len(published_raw) >= 10 else target_date.isoformat()
+            published_date = published_raw[:10] if len(published_raw) >= 10 else base_date.isoformat()
 
             authors: list[str] = []
             for a in p_obj.get("authors") or []:
@@ -299,13 +302,7 @@ def fetch_hf_daily_papers(target_date: dt.date, lookback_days: int = 3) -> list[
 
             github_repo = str(p_obj.get("githubRepo") or item.get("githubRepo") or "").strip()
             github_stars = int(p_obj.get("githubStars") or item.get("githubStars") or 0)
-            paper_url = (
-                f"https://huggingface.co/papers/{arxiv_id}"
-                if arxiv_id
-                else f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else "https://huggingface.co/papers"
-            )
-            if arxiv_id:
-                paper_url = f"https://arxiv.org/abs/{arxiv_id}"
+            paper_url = f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else "https://huggingface.co/papers"
 
             papers.append(
                 Paper(
@@ -326,30 +323,128 @@ def fetch_hf_daily_papers(target_date: dt.date, lookback_days: int = 3) -> list[
     return papers
 
 
+HIGH_IF_JOURNAL_FEEDS: list[dict[str, object]] = [
+    {"name": "Nature Machine Intelligence", "if": 18.8, "url": "https://www.nature.com/natmachintell.rss", "ai_only": True},
+    {"name": "Nature", "if": 50.5, "url": "https://www.nature.com/nature.rss", "ai_only": False},
+    {"name": "Nature Methods", "if": 36.1, "url": "https://www.nature.com/nmeth.rss", "ai_only": False},
+    {"name": "Nature Communications", "if": 14.7, "url": "https://www.nature.com/ncomms.rss", "ai_only": False},
+    {"name": "Science Robotics", "if": 26.1, "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=scirobotics", "ai_only": True},
+    {"name": "Science", "if": 44.7, "url": "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science", "ai_only": False},
+    {"name": "JMLR", "if": 5.1, "url": "https://www.jmlr.org/jmlr.xml", "ai_only": True},
+]
+
+AI_GENERAL_FILTER_KEYWORDS: tuple[str, ...] = (
+    "artificial intelligence", "machine learning", "deep learning", "neural network",
+    "large language model", "foundation model", "transformer", "generative ai",
+    "reinforcement learning", "diffusion model", "computer vision", "robotics",
+    "llm", "ai ", "autonomous agent", "multimodal", "protein language", "alphafold",
+)
+
+
+def strip_html_tags(text: str) -> str:
+    if not text:
+        return ""
+    no_tags = re.sub(r"<[^>]+>", " ", text)
+    return clean_whitespace(no_tags)
+
+
+def fetch_high_if_journal_rss(target_date: dt.date, max_per_feed: int = 8) -> list[Paper]:
+    """Fetch recent AI research articles directly from high-IF peer-reviewed journal RSS feeds."""
+    papers: list[Paper] = []
+    for feed in HIGH_IF_JOURNAL_FEEDS:
+        venue_name = str(feed["name"])
+        venue_if = float(feed["if"])
+        feed_url = str(feed["url"])
+        ai_only = bool(feed["ai_only"])
+        try:
+            xml_text = http_get_text(feed_url, timeout=20)
+            root = ET.fromstring(xml_text)
+        except Exception as exc:
+            print(f"[WARN] High-IF RSS fetch failed ({venue_name}): {exc}", file=sys.stderr)
+            continue
+
+        items = root.findall(".//item")
+        if not items:
+            # Handle RDF / Atom feeds
+            items = [el for el in root.iter() if el.tag.endswith("}item") or el.tag.endswith("}entry")]
+
+        count_added = 0
+        for item in items:
+            if count_added >= max_per_feed:
+                break
+            title = ""
+            link = ""
+            desc = ""
+            pub_date_raw = ""
+            for child in item:
+                tag = child.tag.rsplit("}", 1)[-1].lower()
+                text = (child.text or "").strip()
+                if tag == "title" and not title:
+                    title = strip_html_tags(text)
+                elif tag == "link" and not link:
+                    link = text or child.attrib.get("href", "").strip()
+                elif tag in ("description", "summary", "encoded") and len(strip_html_tags(text)) > len(desc):
+                    desc = strip_html_tags(text)
+                elif tag in ("pubdate", "date", "published", "updated") and not pub_date_raw:
+                    pub_date_raw = text
+
+            if not title or not link:
+                continue
+            # Skip non-research editorial/news blurbs on Nature/Science where obvious
+            title_l = title.lower()
+            if any(skip in title_l for skip in ("author correction:", "publisher correction:", "retraction note:", "erratum:", "daily briefing:")):
+                continue
+
+            combined_l = f"{title_l} {desc.lower()}"
+            if not ai_only and not any(kw in combined_l for kw in AI_GENERAL_FILTER_KEYWORDS):
+                continue
+
+            pub_date_str = target_date.isoformat()
+            m_iso = re.search(r"(\d{4}-\d{2}-\d{2})", pub_date_raw)
+            if m_iso:
+                pub_date_str = m_iso.group(1)
+
+            papers.append(
+                Paper(
+                    title=title,
+                    abstract=desc or f"Published in {venue_name} (IF {venue_if}).",
+                    url=link,
+                    published_at=pub_date_str,
+                    sources=[f"高IF査読誌RSS ({venue_name})"],
+                    venue=venue_name,
+                    journal_if=venue_if,
+                )
+            )
+            count_added += 1
+    return papers
+
+
 def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14) -> list[Paper]:
     """Fetch recent peer-reviewed AI journal/conference papers from OpenAlex with 2yr_mean_citedness (IF)."""
     from_date = (target_date - dt.timedelta(days=lookback_days)).isoformat()
     to_date = target_date.isoformat()
 
-    # Query recent AI / ML / NLP / CV journal articles sorted by relevance/citedness
-    # OpenAlex topic/concept filter: Artificial Intelligence (C154945302) or Machine Learning (C119857082)
-    params = urllib.parse.urlencode(
-        {
-            "filter": (
-                f"from_publication_date:{from_date},"
-                f"to_publication_date:{to_date},"
-                "concepts.id:C154945302|C119857082,"
-                "primary_location.source.type:journal,"
-                "has_abstract:true"
-            ),
-            "sort": "cited_by_count:desc,publication_date:desc",
-            "per-page": "50",
-            "select": (
-                "id,doi,title,publication_date,abstract_inverted_index,"
-                "cited_by_count,primary_location,authorships,ids"
-            ),
-        }
-    )
+    query_params: dict[str, str] = {
+        "filter": (
+            f"from_publication_date:{from_date},"
+            f"to_publication_date:{to_date},"
+            "concepts.id:C154945302|C119857082,"
+            "primary_location.source.type:journal,"
+            "has_abstract:true"
+        ),
+        "sort": "cited_by_count:desc,publication_date:desc",
+        "per-page": "50",
+        "mailto": "daily-ai-papers@users.noreply.github.com",
+        "select": (
+            "id,doi,title,publication_date,abstract_inverted_index,"
+            "cited_by_count,primary_location,authorships,ids"
+        ),
+    }
+    openalex_key = os.environ.get("OPENALEX_API_KEY", "").strip()
+    if openalex_key:
+        query_params["api_key"] = openalex_key
+
+    params = urllib.parse.urlencode(query_params)
     url = f"https://api.openalex.org/works?{params}"
 
     try:
@@ -712,6 +807,8 @@ def select_papers(papers: list[Paper], max_items: int = 15) -> list[Paper]:
     selected: list[Paper] = []
     selected_ids: set[int] = set()
     cat_counts: dict[str, int] = {key: 0 for key, _, _ in CATEGORIES}
+    journal_count = 0
+    journal_cap = max(3, max_items // 2)
 
     # Pass 1: Guarantee at least 1 top paper per domain if available
     for key, _, _ in CATEGORIES:
@@ -719,14 +816,18 @@ def select_papers(papers: list[Paper], max_items: int = 15) -> list[Paper]:
             if idx in selected_ids:
                 continue
             if p.category == key:
+                if p.journal_if > 0 and journal_count >= journal_cap:
+                    continue
                 selected.append(p)
                 selected_ids.add(idx)
                 cat_counts[key] += 1
+                if p.journal_if > 0:
+                    journal_count += 1
                 break
         if len(selected) >= max_items:
             break
 
-    # Pass 2: Fill remaining slots by overall impact score (soft cap per domain)
+    # Pass 2: Fill remaining slots by overall impact score (soft caps per domain & journal ratio)
     per_cat_cap = max(3, math.ceil(max_items / 3))
     for idx, p in enumerate(sorted_all):
         if len(selected) >= max_items:
@@ -735,11 +836,15 @@ def select_papers(papers: list[Paper], max_items: int = 15) -> list[Paper]:
             continue
         if cat_counts[p.category] >= per_cat_cap:
             continue
+        if p.journal_if > 0 and journal_count >= journal_cap:
+            continue
         selected.append(p)
         selected_ids.add(idx)
         cat_counts[p.category] += 1
+        if p.journal_if > 0:
+            journal_count += 1
 
-    # Pass 3: If still below max_items, relax cap
+    # Pass 3: If still below max_items, relax caps
     for idx, p in enumerate(sorted_all):
         if len(selected) >= max_items:
             break
@@ -863,12 +968,14 @@ def render_markdown(
     lines: list[str] = []
     lines.append(f"# 📚 毎朝のAI論文ダイジェスト（{target_date.isoformat()}）")
     lines.append("")
+    high_if_total = source_stats.get("openalex", 0) + source_stats.get("high_if_rss", 0)
     lines.append(
-        f"- **選定本数**: {len(papers)}本（候補総数: OpenAlex {source_stats.get('openalex', 0)}件 / "
+        f"- **選定本数**: {len(papers)}本（候補総数: 高IF査読誌 {high_if_total}件 "
+        f"[RSS {source_stats.get('high_if_rss', 0)} / OpenAlex {source_stats.get('openalex', 0)}] / "
         f"HF Daily Papers {source_stats.get('hf', 0)}件 / arXiv {source_stats.get('arxiv', 0)}件）"
     )
     lines.append(
-        "- **ランキング基準**: 統合インパクトスコア順（OpenAlex ジャーナルIF相当値 `2yr_mean_citedness` ＋ "
+        "- **ランキング基準**: 統合インパクトスコア順（高IF査読誌IF ＋ "
         "HF Upvotes / GitHub Stars ＋ トップ学会・研究機関評価）"
     )
     if not translated:
@@ -947,16 +1054,18 @@ def main(argv: list[str] | None = None) -> int:
         target_date = dt.datetime.now(JST).date()
 
     hf_papers = fetch_hf_daily_papers(target_date, lookback_days=args.hf_days)
+    rss_papers = fetch_high_if_journal_rss(target_date)
     openalex_papers = fetch_openalex_high_if_papers(target_date, lookback_days=args.openalex_days)
     arxiv_papers = fetch_arxiv_papers(target_date, lookback_days=args.arxiv_days)
 
     source_stats = {
         "hf": len(hf_papers),
+        "high_if_rss": len(rss_papers),
         "openalex": len(openalex_papers),
         "arxiv": len(arxiv_papers),
     }
 
-    merged = merge_papers([openalex_papers, hf_papers, arxiv_papers])
+    merged = merge_papers([openalex_papers, rss_papers, hf_papers, arxiv_papers])
     selected = select_papers(merged, max_items=args.max_items)
     translated = enrich_with_llm(selected)
 
@@ -995,8 +1104,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"Collected {len(selected)} papers for {target_date.isoformat()} "
-        f"(OpenAlex={source_stats['openalex']}, HF={source_stats['hf']}, arXiv={source_stats['arxiv']}, "
-        f"translated={translated})."
+        f"(HighIF-RSS={source_stats['high_if_rss']}, OpenAlex={source_stats['openalex']}, "
+        f"HF={source_stats['hf']}, arXiv={source_stats['arxiv']}, translated={translated})."
     )
     return 0
 
