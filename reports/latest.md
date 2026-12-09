@@ -1,6 +1,6 @@
 # 📚 毎朝のAI論文ダイジェスト（2026-12-10）
 
-- **選定本数**: 15本（候補総数: 高IF査読誌 71件 [RSS 31 / OpenAlex 40] / HF Daily Papers 153件 / arXiv 60件）
+- **選定本数**: 15本（候補総数: 高IF査読誌 57件 [RSS 31 / OpenAlex 26] / HF Daily Papers 153件 / arXiv 60件）
 - **ランキング基準**: 統合インパクトスコア順（高IF査読誌IF ＋ HF Upvotes / GitHub Stars ＋ トップ学会・研究機関評価）
 - **要約言語**: 原文アブストラクト抜粋（APIキー未設定時はスキル出力時に日本語化）
 
@@ -26,7 +26,7 @@
 
 ## 📂 分野別 AI論文一覧（各分野内・インパクト順）
 
-### 🧠 LLM・推論・基盤モデル（2本）
+### 🧠 LLM・推論・基盤モデル（3本）
 
 #### 1. Mitochondrial mutation, drift and selection during human development and aging
 - **要点**: Progressive mitochondrial dysfunction is a hallmark of aging, but how this accrues over a lifetime remains unclear, given transient free-radical damage and rapid turnover. Here, we used whole-genome sequencing from 4,049 single-cell-derived hematopoietic stem and progenitor ce...
@@ -34,7 +34,13 @@
 - **メタ情報**: 公開日: 2026-12-02 / 掲載誌/学会: Nature Genetics
 - **リンク**: https://doi.org/10.1038/s41588-026-02858-7
 
-#### 2. Inverse VFX: Recovering Executable Effect Trees from Text and Video
+#### 2. ‘There’s a lot of fear’: inside the AI shake-up of computer-science education
+- **要点**: Nature, Published online: 09 December 2026; doi:10.1038/d41586-026-03956-6 Educators are testing ways to upskill students as new technology rattles the job market.
+- **インパクト根拠**: IF相当 50.5 (Nature) / 統合スコア 57.0
+- **メタ情報**: 公開日: 2026-12-09 / 掲載誌/学会: Nature
+- **リンク**: https://www.nature.com/articles/d41586-026-03956-6
+
+#### 3. Inverse VFX: Recovering Executable Effect Trees from Text and Video
 - **要点**: Generative models now produce convincing 3D assets and 4D dynamics, yet the real-time visual effects (VFX) used throughout games and film remain challenging. Video generators output pixels that cannot be edited, and large language models (LLMs) that write engine code face a va...
 - **インパクト根拠**: HF Upvotes 27 / GitHub ★1680 / 機関: Peking University / 統合スコア 32.7
 - **メタ情報**: 公開日: 2026-12-02
@@ -114,16 +120,10 @@
 - **メタ情報**: 公開日: 2026-12-03
 - **リンク**: https://arxiv.org/abs/2612.05701
 
-### 🛡️ 安全性・アライメント・評価・社会影響（2本）
+### 🛡️ 安全性・アライメント・評価・社会影響（1本）
 
 #### 1. Patchwork AGI: a safety framework
 - **要点**: AI safety research has focused on safeguarding individual systems, assuming an eventual monolithic artificial general intelligence (AGI) or artificial superintelligence (ASI). Yet, capabilities may also emerge from the collective intelligence achieved through coordination in m...
 - **インパクト根拠**: IF相当 20.7 (Nature Communications) / 機関: Google DeepMind (United Kingdom) / 被引用 44 / 統合スコア 66.1
 - **メタ情報**: 公開日: 2026-11-30 / 掲載誌/学会: Nature Communications
 - **リンク**: https://doi.org/10.1038/s41467-026-79141-0
-
-#### 2. A T2T-CHM13 recombination map and globally diverse haplotype reference panel improve phasing and imputation
-- **要点**: The T2T-CHM13 complete human reference genome contains ~200 megabases of previously unresolved sequence, improving read mapping and variant calling compared with GRCh38. However, the benefits of T2T-CHM13 for phasing and imputation remain unclear.
-- **インパクト根拠**: IF相当 18.5 (Nature Genetics) / 被引用 16 / 統合スコア 58.6
-- **メタ情報**: 公開日: 2026-12-03 / 掲載誌/学会: Nature Genetics
-- **リンク**: https://doi.org/10.1038/s41588-026-02860-z
