@@ -471,16 +471,15 @@ def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14)
         id_list = sorted(source_ids)
         for i in range(0, len(id_list), 40):
             chunk = "|".join(id_list[i : i + 40])
-            s_url = (
-                "https://api.openalex.org/sources?"
-                + urllib.parse.urlencode(
-                    {
-                        "filter": f"openalex:{chunk}",
-                        "per-page": "50",
-                        "select": "id,display_name,summary_stats",
-                    }
-                )
-            )
+            s_params: dict[str, str] = {
+                "filter": f"openalex:{chunk}",
+                "per-page": "50",
+                "mailto": "daily-ai-papers@users.noreply.github.com",
+                "select": "id,display_name,summary_stats",
+            }
+            if openalex_key:
+                s_params["api_key"] = openalex_key
+            s_url = "https://api.openalex.org/sources?" + urllib.parse.urlencode(s_params)
             try:
                 s_data = http_get_json(s_url, timeout=20)
                 for s_item in (s_data.get("results") if isinstance(s_data, dict) else []) or []:
@@ -499,6 +498,11 @@ def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14)
             continue
         abstract = reconstruct_openalex_abstract(w.get("abstract_inverted_index"))
         if len(abstract) < 60:
+            continue
+
+        # Ensure genuine AI/ML relevance (exclude tangentially tagged pure biology/genomics papers)
+        combined_l = f"{title.lower()} {abstract.lower()}"
+        if not any(kw in combined_l for kw in AI_GENERAL_FILTER_KEYWORDS):
             continue
 
         pl = w.get("primary_location") or {}
