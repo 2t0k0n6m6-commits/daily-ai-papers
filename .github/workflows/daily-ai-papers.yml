@@ -1,0 +1,74 @@
+name: Daily AI Papers Digest
+
+on:
+  schedule:
+    # 毎日 07:30 JST（UTC 22:30）に自動実行
+    - cron: "30 22 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "対象日（YYYY-MM-DD、省略時は本日の日本時間）"
+        required: false
+        default: ""
+      max_items:
+        description: "最大件数（デフォルト: 15）"
+        required: false
+        default: "15"
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect daily AI papers
+        env:
+          INPUT_DATE: ${{ github.event.inputs.date }}
+          INPUT_MAX_ITEMS: ${{ github.event.inputs.max_items }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+        run: |
+          ARGS=(
+            "--github-summary"
+            "--output" "output/daily_ai_papers.md"
+            "--output-json" "output/daily_ai_papers.json"
+            "--reports-dir" "reports"
+          )
+          if [ -n "$INPUT_DATE" ]; then
+            ARGS+=("--date" "$INPUT_DATE")
+          fi
+          if [ -n "$INPUT_MAX_ITEMS" ]; then
+            ARGS+=("--max-items" "$INPUT_MAX_ITEMS")
+          fi
+          python3 daily_ai_papers.py "${ARGS[@]}"
+
+      - name: Commit daily report to reports/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+          else
+            DATE_TAG=$(TZ="Asia/Tokyo" date +"%Y-%m-%d")
+            git commit -m "chore(reports): update daily AI papers (${DATE_TAG})"
+            git push
+          fi
+
+      - name: Upload daily AI papers artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-ai-papers-report
+          path: output/
+          retention-days: 30
