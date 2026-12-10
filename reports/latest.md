@@ -1,6 +1,6 @@
 # 📚 毎朝のAI論文ダイジェスト（2026-12-10）
 
-- **選定本数**: 15本（候補総数: 高IF査読誌 60件 [RSS 34 / OpenAlex 26] / HF Daily Papers 156件 / arXiv 60件）
+- **選定本数**: 15本（候補総数: 高IF査読誌 60件 [RSS 34 / OpenAlex 26] / HF Daily Papers 106件 / arXiv 60件）
 - **ランキング基準**: 統合インパクトスコア順（高IF査読誌IF ＋ HF Upvotes / GitHub Stars ＋ トップ学会・研究機関評価）
 - **要約言語**: 原文アブストラクト抜粋（APIキー未設定時はスキル出力時に日本語化）
 
@@ -26,7 +26,7 @@
 
 ## 📂 分野別 AI論文一覧（各分野内・インパクト順）
 
-### 🧠 LLM・推論・基盤モデル（3本）
+### 🧠 LLM・推論・基盤モデル（2本）
 
 #### 1. Mitochondrial mutation, drift and selection during human development and aging
 - **要点**: Progressive mitochondrial dysfunction is a hallmark of aging, but how this accrues over a lifetime remains unclear, given transient free-radical damage and rapid turnover. Here, we used whole-genome sequencing from 4,049 single-cell-derived hematopoietic stem and progenitor ce...
@@ -40,13 +40,7 @@
 - **メタ情報**: 公開日: 2026-12-09 / 掲載誌/学会: Nature
 - **リンク**: https://www.nature.com/articles/d41586-026-03956-6
 
-#### 3. Inverse VFX: Recovering Executable Effect Trees from Text and Video
-- **要点**: Generative models now produce convincing 3D assets and 4D dynamics, yet the real-time visual effects (VFX) used throughout games and film remain challenging. Video generators output pixels that cannot be edited, and large language models (LLMs) that write engine code face a va...
-- **インパクト根拠**: HF Upvotes 27 / GitHub ★1736 / 機関: Peking University / 統合スコア 32.7
-- **メタ情報**: 公開日: 2026-12-02
-- **リンク**: https://arxiv.org/abs/2612.03822
-
-### 🤖 AIエージェント・コーディング・ツール活用（3本）
+### 🤖 AIエージェント・コーディング・ツール活用（2本）
 
 #### 1. The persistence of memory in health AI
 - **要点**: Science, Volume 394, Issue 6828 , Page 1064-1066, December 2026.
@@ -56,15 +50,9 @@
 
 #### 2. HarnessTax: How Much Does the Harness Matter for Coding Agents?
 - **要点**: Every coding agent runs a model inside a harness, yet we lack a principled understanding of what the harness adds and which of its components matter. We present the first systematic study of how production coding-agent harnesses and their individual components affect cost and...
-- **インパクト根拠**: HF Upvotes 64 / GitHub ★8 / 機関: University of California, Berkeley / 統合スコア 34.9
+- **インパクト根拠**: HF Upvotes 65 / GitHub ★8 / 機関: University of California, Berkeley / 統合スコア 35.0
 - **メタ情報**: 公開日: 2026-12-03
 - **リンク**: https://arxiv.org/abs/2612.05657
-
-#### 3. CodeV: Taming Video Generation via Agentic Coding
-- **要点**: Recent advances in video generation are shifting the paradigm from coarse-grained synthesis toward fine-grained directorial control. However, existing models still struggle to satisfy complex, compositional constraints, particularly in achieving fine-grained intent alignment,...
-- **インパクト根拠**: HF Upvotes 41 / GitHub ★47 / 機関: Tencent / 統合スコア 33.4
-- **メタ情報**: 公開日: 2026-12-04
-- **リンク**: https://arxiv.org/abs/2612.07890
 
 ### 🎨 マルチモーダル・画像・動画・音声（4本）
 
@@ -76,13 +64,13 @@
 
 #### 2. Vidu S3: Real-Time Interaction, Editing, and Code-Driven Gaming
 - **要点**: Vidu S3 is a family of real-time 1080p video models for character interaction, video editing, and code-driven gaming, built on mixture-of-experts backbones and supporting synchronized stereo views for spatial interaction.
-- **インパクト根拠**: HF Upvotes 211 / GitHub ★1083 / 機関: Tsinghua University / 統合スコア 41.0
+- **インパクト根拠**: HF Upvotes 212 / GitHub ★1083 / 機関: Tsinghua University / 統合スコア 41.0
 - **メタ情報**: 公開日: 2026-12-03
 - **リンク**: https://arxiv.org/abs/2612.05429
 
 #### 3. Seoul Drive Model: Turning Real-World Streets into Programmable Driving Worlds
 - **要点**: A programmable driving world model couples city-scale traffic simulation with video generation to ground both streets and traffic, enabling what-if questions about real cities.
-- **インパクト根拠**: HF Upvotes 114 / GitHub ★52 / 統合スコア 33.2
+- **インパクト根拠**: HF Upvotes 115 / GitHub ★52 / 統合スコア 33.2
 - **メタ情報**: 公開日: 2026-12-07
 - **リンク**: https://arxiv.org/abs/2612.11222
 
@@ -92,7 +80,7 @@
 - **メタ情報**: 公開日: 2026-12-07
 - **リンク**: https://arxiv.org/abs/2612.11702
 
-### ⚡ 推論最適化・ハードウェア・効率計算（2本）
+### ⚡ 推論最適化・ハードウェア・効率計算（3本）
 
 #### 1. Collaborative Inference and Learning between Edge SLMs and Cloud LLMs: A Survey of Algorithms, Execution, and Open Challenges
 - **要点**: As large language models (LLMs) evolve, deploying them solely in the cloud or compressing them for edge devices is increasingly inadequate due to latency, privacy, cost, and personalization concerns. This survey examines a collaborative paradigm in which cloud-based LLMs and e...
@@ -105,6 +93,12 @@
 - **インパクト根拠**: HF Upvotes 24 / GitHub ★49 / 機関: alibaba / 統合スコア 34.1
 - **メタ情報**: 公開日: 2026-12-08
 - **リンク**: https://arxiv.org/abs/2612.13700
+
+#### 3. ECOS: Exploration-Calibrated On-Policy Self-Distillation
+- **要点**: ECOS stabilizes on-policy self-distillation by calibrating extrapolated targets to control generation entropy, improving task performance and cross-seed stability.
+- **インパクト根拠**: HF Upvotes 79 / GitHub ★73 / 統合スコア 31.9
+- **メタ情報**: 公開日: 2026-12-06
+- **リンク**: https://arxiv.org/abs/2612.09310
 
 ### 🔬 ロボティクス・科学AI・実世界応用（2本）
 
@@ -120,10 +114,16 @@
 - **メタ情報**: 公開日: 2026-12-03
 - **リンク**: https://arxiv.org/abs/2612.05701
 
-### 🛡️ 安全性・アライメント・評価・社会影響（1本）
+### 🛡️ 安全性・アライメント・評価・社会影響（2本）
 
 #### 1. Patchwork AGI: a safety framework
 - **要点**: AI safety research has focused on safeguarding individual systems, assuming an eventual monolithic artificial general intelligence (AGI) or artificial superintelligence (ASI). Yet, capabilities may also emerge from the collective intelligence achieved through coordination in m...
 - **インパクト根拠**: IF相当 20.7 (Nature Communications) / 機関: Google DeepMind (United Kingdom) / 被引用 44 / 統合スコア 66.1
 - **メタ情報**: 公開日: 2026-11-30 / 掲載誌/学会: Nature Communications
 - **リンク**: https://doi.org/10.1038/s41467-026-79141-0
+
+#### 2. RSI-Exam 1.0: Benchmarking Recursive Self-Improvement through Executable Research
+- **要点**: A benchmark evaluates whether large language model agents can improve working methods so that gains generalize to hidden inputs, revealing that current systems still fall short.
+- **インパクト根拠**: HF Upvotes 70 / GitHub ★240 / 統合スコア 32.1
+- **メタ情報**: 公開日: 2026-12-08
+- **リンク**: https://arxiv.org/abs/2612.12838
