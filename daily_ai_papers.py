@@ -337,8 +337,18 @@ AI_GENERAL_FILTER_KEYWORDS: tuple[str, ...] = (
     "artificial intelligence", "machine learning", "deep learning", "neural network",
     "large language model", "foundation model", "transformer", "generative ai",
     "reinforcement learning", "diffusion model", "computer vision", "robotics",
-    "llm", "ai ", "autonomous agent", "multimodal", "protein language", "alphafold",
+    "autonomous agent", "multimodal", "protein language", "alphafold",
 )
+AI_WORD_BOUNDARY_RE = re.compile(r"\b(?:ai|llm|llms|vlm|vlms|agi|gpt)\b", re.IGNORECASE)
+
+
+def is_ai_relevant(text: str) -> bool:
+    if not text:
+        return False
+    lower = text.lower()
+    if any(kw in lower for kw in AI_GENERAL_FILTER_KEYWORDS):
+        return True
+    return bool(AI_WORD_BOUNDARY_RE.search(text))
 
 
 def strip_html_tags(text: str) -> str:
@@ -395,8 +405,7 @@ def fetch_high_if_journal_rss(target_date: dt.date, max_per_feed: int = 8) -> li
             if any(skip in title_l for skip in ("author correction:", "publisher correction:", "retraction note:", "erratum:", "daily briefing:")):
                 continue
 
-            combined_l = f"{title_l} {desc.lower()}"
-            if not ai_only and not any(kw in combined_l for kw in AI_GENERAL_FILTER_KEYWORDS):
+            if not ai_only and not is_ai_relevant(f"{title} {desc}"):
                 continue
 
             pub_date_str = target_date.isoformat()
@@ -501,8 +510,7 @@ def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14)
             continue
 
         # Ensure genuine AI/ML relevance (exclude tangentially tagged pure biology/genomics papers)
-        combined_l = f"{title.lower()} {abstract.lower()}"
-        if not any(kw in combined_l for kw in AI_GENERAL_FILTER_KEYWORDS):
+        if not is_ai_relevant(f"{title} {abstract}"):
             continue
 
         pl = w.get("primary_location") or {}
@@ -877,6 +885,55 @@ def fallback_short_summary(paper: Paper) -> str:
     return excerpt
 
 
+GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-4-hydrogen",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+    "gemini-2.5-flash",
+)
+
+
+def _call_gemini_api(prompt: str, api_key: str, requested_model: str = "") -> tuple[str, str]:
+    """Call Gemini generateContent API with automatic fallback across model candidates on 404."""
+    candidates: list[str] = []
+    if requested_model.strip():
+        candidates.append(requested_model.strip())
+    for m in GEMINI_FALLBACK_MODELS:
+        if m not in candidates:
+            candidates.append(m)
+
+    body = json.dumps(
+        {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+        }
+    ).encode("utf-8")
+
+    last_error: Exception | None = None
+    for idx, model in enumerate(candidates):
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+        )
+        req = urllib.request.Request(
+            url, data=body, headers={"Content-Type": "application/json"}, method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                res_json = json.loads(resp.read().decode("utf-8", errors="replace"))
+            raw_text = res_json["candidates"][0]["content"]["parts"][0]["text"]
+            return raw_text, model
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code == 404 and idx < len(candidates) - 1:
+                print(f"[WARN] Gemini model '{model}' returned 404; trying next candidate.", file=sys.stderr)
+                continue
+            raise
+    assert last_error is not None
+    raise last_error
+
+
 def enrich_with_llm(papers: list[Paper]) -> bool:
     """Optionally translate titles and summarize papers in Japanese via Gemini or OpenAI API."""
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -903,20 +960,9 @@ def enrich_with_llm(papers: list[Paper]) -> bool:
     raw_text = ""
     try:
         if gemini_key:
-            model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            body = json.dumps(
-                {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
-                }
-            ).encode("utf-8")
-            req = urllib.request.Request(
-                url, data=body, headers={"Content-Type": "application/json"}, method="POST"
-            )
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                res_json = json.loads(resp.read().decode("utf-8", errors="replace"))
-            raw_text = res_json["candidates"][0]["content"]["parts"][0]["text"]
+            requested_model = os.environ.get("GEMINI_MODEL", "").strip()
+            raw_text, used_model = _call_gemini_api(prompt, gemini_key, requested_model)
+            print(f"Translated {len(papers)} papers via Gemini ({used_model}).")
         elif openai_key:
             model = os.environ.get("OPENAI_MODEL", "").strip() or "gpt-4o-mini"
             url = "https://api.openai.com/v1/chat/completions"
