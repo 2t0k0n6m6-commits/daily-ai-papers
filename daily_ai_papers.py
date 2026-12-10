@@ -160,6 +160,7 @@ class Paper:
     abstract: str
     url: str
     published_at: str  # YYYY-MM-DD
+    pdf_url: str = ""
     sources: list[str] = field(default_factory=list)
     arxiv_id: str = ""
     doi: str = ""
@@ -303,6 +304,7 @@ def fetch_hf_daily_papers(target_date: dt.date, lookback_days: int = 3) -> list[
             github_repo = str(p_obj.get("githubRepo") or item.get("githubRepo") or "").strip()
             github_stars = int(p_obj.get("githubStars") or item.get("githubStars") or 0)
             paper_url = f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else "https://huggingface.co/papers"
+            pdf_url = f"https://arxiv.org/pdf/{arxiv_id}" if arxiv_id else ""
 
             papers.append(
                 Paper(
@@ -310,6 +312,7 @@ def fetch_hf_daily_papers(target_date: dt.date, lookback_days: int = 3) -> list[
                     abstract=summary or ai_summary,
                     url=paper_url,
                     published_at=published_date,
+                    pdf_url=pdf_url,
                     sources=["Hugging Face Daily Papers"],
                     arxiv_id=arxiv_id,
                     authors=authors[:8],
@@ -446,7 +449,7 @@ def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14)
         "mailto": "daily-ai-papers@users.noreply.github.com",
         "select": (
             "id,doi,title,publication_date,abstract_inverted_index,"
-            "cited_by_count,primary_location,authorships,ids"
+            "cited_by_count,primary_location,best_oa_location,open_access,authorships,ids"
         ),
     }
     openalex_key = os.environ.get("OPENALEX_API_KEY", "").strip()
@@ -527,6 +530,15 @@ def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14)
         landing_url = str(pl.get("landing_page_url") or "")
         url_best = f"https://doi.org/{doi}" if doi else (landing_url or str(w.get("id") or ""))
 
+        best_oa = w.get("best_oa_location") or {}
+        oa_info = w.get("open_access") or {}
+        pdf_url = str(
+            best_oa.get("pdf_url")
+            or pl.get("pdf_url")
+            or oa_info.get("oa_url")
+            or ""
+        ).strip()
+
         authors: list[str] = []
         affiliations: list[str] = []
         for auth in (w.get("authorships") or [])[:8]:
@@ -546,6 +558,7 @@ def fetch_openalex_high_if_papers(target_date: dt.date, lookback_days: int = 14)
                 abstract=abstract,
                 url=url_best,
                 published_at=pub_date,
+                pdf_url=pdf_url,
                 sources=["OpenAlex (査読誌)"],
                 doi=doi,
                 authors=authors,
@@ -632,6 +645,7 @@ def fetch_arxiv_papers(target_date: dt.date, max_results: int = 60, lookback_day
                 abstract=summary,
                 url=f"https://arxiv.org/abs/{arxiv_id}",
                 published_at=pub_date_str,
+                pdf_url=f"https://arxiv.org/pdf/{arxiv_id}",
                 sources=["arXiv"],
                 arxiv_id=arxiv_id,
                 authors=authors,
@@ -673,6 +687,8 @@ def merge_papers(paper_lists: list[list[Paper]]) -> list[Paper]:
                 for s in p.sources:
                     if s not in existing.sources:
                         existing.sources.append(s)
+                if not existing.pdf_url and p.pdf_url:
+                    existing.pdf_url = p.pdf_url
                 if not existing.arxiv_id and p.arxiv_id:
                     existing.arxiv_id = p.arxiv_id
                     by_arxiv[p.arxiv_id] = existing
@@ -1013,10 +1029,38 @@ def escape_md_cell(text: str) -> str:
     return clean_whitespace(text).replace("|", "\\|")
 
 
+def escape_md_link_text(text: str) -> str:
+    return escape_md_cell(text).replace("[", "\\[").replace("]", "\\]")
+
+
+def get_fulltext_url(p: Paper) -> str:
+    """Return the most direct full-text URL (PDF or article body)."""
+    if p.pdf_url:
+        return p.pdf_url
+    if p.arxiv_id:
+        return f"https://arxiv.org/pdf/{p.arxiv_id}"
+    return p.url
+
+
 def format_title_cell(p: Paper) -> str:
+    direct_url = get_fulltext_url(p)
     if p.title_ja:
-        return f"**{escape_md_cell(p.title_ja)}**<br>*{escape_md_cell(p.title)}*"
-    return f"**{escape_md_cell(p.title)}**"
+        ja = escape_md_link_text(p.title_ja)
+        orig = escape_md_cell(p.title)
+        return f"[**{ja}**]({direct_url})<br>*{orig}*"
+    orig_link = escape_md_link_text(p.title)
+    return f"[**{orig_link}**]({direct_url})"
+
+
+def format_link_cell(p: Paper) -> str:
+    direct_url = get_fulltext_url(p)
+    is_pdf = bool(p.pdf_url or p.arxiv_id) and (
+        direct_url.endswith(".pdf") or "/pdf/" in direct_url
+    )
+    primary_label = "本文PDF" if is_pdf else "本文"
+    if direct_url and p.url and direct_url != p.url:
+        return f"[{primary_label}]({direct_url})<br>[詳細]({p.url})"
+    return f"[{primary_label}]({direct_url or p.url})"
 
 
 def render_markdown(
@@ -1046,14 +1090,14 @@ def render_markdown(
     # TOP 3 Highlights Table
     lines.append("## 🏆 総合インパクト TOP 3 ハイライト")
     lines.append("")
-    lines.append("| 順位 | 分野 | タイトル（日本語 / 原題） | 要点 | インパクト根拠 | リンク |")
+    lines.append("| 順位 | 分野 | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | リンク |")
     lines.append("| :---: | :--- | :--- | :--- | :--- | :---: |")
     for rank, p in enumerate(papers[:3], start=1):
         cat_label, cat_emoji = CATEGORY_LABELS.get(p.category, ("その他", "📄"))
         title_cell = format_title_cell(p)
         summary_cell = escape_md_cell(p.summary_ja or fallback_short_summary(p))
         basis_cell = escape_md_cell(p.impact_basis)
-        link_cell = f"[論文]({p.url})"
+        link_cell = format_link_cell(p)
         lines.append(
             f"| {rank} | {cat_emoji} {cat_label} | {title_cell} | {summary_cell} | {basis_cell} | {link_cell} |"
         )
@@ -1079,14 +1123,14 @@ def render_markdown(
             lines.append("- 本日の該当論文はありませんでした。")
             lines.append("")
             continue
-        lines.append("| # | タイトル（日本語 / 原題） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |")
+        lines.append("| # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |")
         lines.append("| :---: | :--- | :--- | :--- | :--- | :---: |")
         for idx, p in enumerate(cat_papers, start=1):
             title_cell = format_title_cell(p)
             summary_cell = escape_md_cell(p.summary_ja or fallback_short_summary(p))
             basis_cell = escape_md_cell(p.impact_basis)
             meta_cell = escape_md_cell(f"{p.published_at}" + (f" / {p.venue}" if p.venue else ""))
-            link_cell = f"[論文]({p.url})"
+            link_cell = format_link_cell(p)
             lines.append(
                 f"| {idx} | {title_cell} | {summary_cell} | {basis_cell} | {meta_cell} | {link_cell} |"
             )
