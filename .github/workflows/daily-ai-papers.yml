@@ -2,8 +2,8 @@ name: Daily AI Papers Digest
 
 on:
   schedule:
-    # 毎日 07:30 JST（UTC 22:30）に自動実行
-    - cron: "30 22 * * *"
+    # 毎日 06:29 JST（UTC 21:29・混雑回避のため前倒し）に自動実行
+    - cron: "29 21 * * *"
   workflow_dispatch:
     inputs:
       date:
