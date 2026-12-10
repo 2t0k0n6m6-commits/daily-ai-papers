@@ -1008,13 +1008,24 @@ def enrich_with_llm(papers: list[Paper]) -> bool:
         return False
 
 
+def escape_md_cell(text: str) -> str:
+    """Escape pipes and newlines so Markdown tables never break."""
+    return clean_whitespace(text).replace("|", "\\|")
+
+
+def format_title_cell(p: Paper) -> str:
+    if p.title_ja:
+        return f"**{escape_md_cell(p.title_ja)}**<br>*{escape_md_cell(p.title)}*"
+    return f"**{escape_md_cell(p.title)}**"
+
+
 def render_markdown(
     papers: list[Paper],
     target_date: dt.date,
     source_stats: dict[str, int],
     translated: bool,
 ) -> str:
-    """Render the daily AI papers report in Markdown (TOP3 highlight + 6 domains)."""
+    """Render the daily AI papers report in Markdown tables (TOP3 highlight + 6 domains)."""
     lines: list[str] = []
     lines.append(f"# 📚 毎朝のAI論文ダイジェスト（{target_date.isoformat()}）")
     lines.append("")
@@ -1032,21 +1043,23 @@ def render_markdown(
         lines.append("- **要約言語**: 原文アブストラクト抜粋（APIキー未設定時はスキル出力時に日本語化）")
     lines.append("")
 
-    # TOP 3 Highlights
+    # TOP 3 Highlights Table
     lines.append("## 🏆 総合インパクト TOP 3 ハイライト")
     lines.append("")
+    lines.append("| 順位 | 分野 | タイトル（日本語 / 原題） | 要点 | インパクト根拠 | リンク |")
+    lines.append("| :---: | :--- | :--- | :--- | :--- | :---: |")
     for rank, p in enumerate(papers[:3], start=1):
         cat_label, cat_emoji = CATEGORY_LABELS.get(p.category, ("その他", "📄"))
-        display_title = f"{p.title_ja}（{p.title}）" if p.title_ja else p.title
-        summary = p.summary_ja or fallback_short_summary(p)
-        lines.append(f"### {rank}. {display_title}")
-        lines.append(f"- **分野**: {cat_emoji} {cat_label}")
-        lines.append(f"- **インパクト根拠**: {p.impact_basis}")
-        lines.append(f"- **要点**: {summary}")
-        lines.append(f"- **リンク**: {p.url}")
-        lines.append("")
+        title_cell = format_title_cell(p)
+        summary_cell = escape_md_cell(p.summary_ja or fallback_short_summary(p))
+        basis_cell = escape_md_cell(p.impact_basis)
+        link_cell = f"[論文]({p.url})"
+        lines.append(
+            f"| {rank} | {cat_emoji} {cat_label} | {title_cell} | {summary_cell} | {basis_cell} | {link_cell} |"
+        )
+    lines.append("")
 
-    # 6 Domains
+    # 6 Domains Tables
     lines.append("## 📂 分野別 AI論文一覧（各分野内・インパクト順）")
     lines.append("")
 
@@ -1066,18 +1079,18 @@ def render_markdown(
             lines.append("- 本日の該当論文はありませんでした。")
             lines.append("")
             continue
+        lines.append("| # | タイトル（日本語 / 原題） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |")
+        lines.append("| :---: | :--- | :--- | :--- | :--- | :---: |")
         for idx, p in enumerate(cat_papers, start=1):
-            display_title = f"{p.title_ja}（{p.title}）" if p.title_ja else p.title
-            summary = p.summary_ja or fallback_short_summary(p)
-            lines.append(f"#### {idx}. {display_title}")
-            lines.append(f"- **要点**: {summary}")
-            lines.append(f"- **インパクト根拠**: {p.impact_basis}")
-            meta_bits = [f"公開日: {p.published_at}"]
-            if p.venue:
-                meta_bits.append(f"掲載誌/学会: {p.venue}")
-            lines.append(f"- **メタ情報**: {' / '.join(meta_bits)}")
-            lines.append(f"- **リンク**: {p.url}")
-            lines.append("")
+            title_cell = format_title_cell(p)
+            summary_cell = escape_md_cell(p.summary_ja or fallback_short_summary(p))
+            basis_cell = escape_md_cell(p.impact_basis)
+            meta_cell = escape_md_cell(f"{p.published_at}" + (f" / {p.venue}" if p.venue else ""))
+            link_cell = f"[論文]({p.url})"
+            lines.append(
+                f"| {idx} | {title_cell} | {summary_cell} | {basis_cell} | {meta_cell} | {link_cell} |"
+            )
+        lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
 
