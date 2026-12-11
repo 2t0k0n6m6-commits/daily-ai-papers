@@ -1139,6 +1139,88 @@ def render_markdown(
     return "\n".join(lines).rstrip() + "\n"
 
 
+DEFAULT_SEEN_FILE = Path(__file__).resolve().parent / "seen_papers.json"
+
+
+def normalize_url_key(url: str) -> str:
+    if not url:
+        return ""
+    return url.strip().lower().split("?", 1)[0].split("#", 1)[0].rstrip("/")
+
+
+def paper_identity_keys(paper: Paper) -> dict[str, str]:
+    doi = normalize_doi(paper.doi)
+    if not doi and paper.url and "doi.org/" in paper.url.lower():
+        doi = normalize_doi(paper.url)
+    arxiv_id = normalize_arxiv_id(paper.arxiv_id or paper.url or paper.pdf_url)
+    return {
+        "doi": doi,
+        "arxiv_id": arxiv_id,
+        "url": normalize_url_key(paper.url),
+        "title": normalize_title_key(paper.title),
+    }
+
+
+def load_seen_papers(path: Path) -> dict[str, set[str]]:
+    empty: dict[str, set[str]] = {"dois": set(), "arxiv_ids": set(), "urls": set(), "titles": set()}
+    if not path.exists():
+        return empty
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return empty
+    if not isinstance(data, dict):
+        return empty
+    return {
+        "dois": {normalize_doi(str(x)) for x in data.get("dois", []) if normalize_doi(str(x))},
+        "arxiv_ids": {normalize_arxiv_id(str(x)) for x in data.get("arxiv_ids", []) if normalize_arxiv_id(str(x))},
+        "urls": {normalize_url_key(str(x)) for x in data.get("urls", []) if normalize_url_key(str(x))},
+        "titles": {str(x).strip().lower() for x in data.get("titles", []) if str(x).strip()},
+    }
+
+
+def is_paper_seen(paper: Paper, seen: dict[str, set[str]]) -> bool:
+    keys = paper_identity_keys(paper)
+    if keys["doi"] and keys["doi"] in seen["dois"]:
+        return True
+    if keys["arxiv_id"] and keys["arxiv_id"] in seen["arxiv_ids"]:
+        return True
+    if keys["url"] and keys["url"] in seen["urls"]:
+        return True
+    if keys["title"] and keys["title"] in seen["titles"]:
+        return True
+    return False
+
+
+def filter_unseen_papers(papers: list[Paper], seen: dict[str, set[str]]) -> tuple[list[Paper], int]:
+    unseen = [p for p in papers if not is_paper_seen(p, seen)]
+    return unseen, len(papers) - len(unseen)
+
+
+def save_seen_papers(path: Path, seen: dict[str, set[str]], new_papers: list[Paper]) -> None:
+    updated = {k: set(v) for k, v in seen.items()}
+    for p in new_papers:
+        keys = paper_identity_keys(p)
+        if keys["doi"]:
+            updated["dois"].add(keys["doi"])
+        if keys["arxiv_id"]:
+            updated["arxiv_ids"].add(keys["arxiv_id"])
+        if keys["url"]:
+            updated["urls"].add(keys["url"])
+        if keys["title"]:
+            updated["titles"].add(keys["title"])
+    payload = {
+        "updated_at_jst": dt.datetime.now(JST).isoformat(),
+        "counts": {k: len(v) for k, v in updated.items()},
+        "dois": sorted(updated["dois"]),
+        "arxiv_ids": sorted(updated["arxiv_ids"]),
+        "urls": sorted(updated["urls"]),
+        "titles": sorted(updated["titles"]),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Collect and rank daily AI research papers.")
     parser.add_argument("--date", default="", help="Target date in YYYY-MM-DD (default: today JST)")
@@ -1149,6 +1231,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--output", default="output/daily_ai_papers.md", help="Output Markdown path")
     parser.add_argument("--output-json", default="output/daily_ai_papers.json", help="Output JSON path")
     parser.add_argument("--reports-dir", default="", help="Optional directory to save YYYY-MM-DD.md and latest.md")
+    parser.add_argument("--seen-file", default=str(DEFAULT_SEEN_FILE), help="Path to seen_papers.json history")
+    parser.add_argument("--include-seen", action="store_true", help="Do not exclude previously output papers")
+    parser.add_argument("--no-update-seen", action="store_true", help="Do not update seen_papers.json after selection")
     parser.add_argument("--github-summary", action="store_true", help="Write report to GITHUB_STEP_SUMMARY")
     return parser.parse_args(argv)
 
@@ -1173,6 +1258,16 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     merged = merge_papers([openalex_papers, rss_papers, hf_papers, arxiv_papers])
+    seen_path = Path(args.seen_file)
+    seen = load_seen_papers(seen_path)
+    skipped_seen = 0
+    if not args.include_seen:
+        merged, skipped_seen = filter_unseen_papers(merged, seen)
+        print(
+            f"[info] Seen-paper dedup: excluded {skipped_seen} previously output papers ({len(merged)} unseen remaining).",
+            file=sys.stderr,
+        )
+
     selected = select_papers(merged, max_items=args.max_items)
     translated = enrich_with_llm(selected)
 
@@ -1187,6 +1282,7 @@ def main(argv: list[str] | None = None) -> int:
         "generated_at_jst": dt.datetime.now(JST).isoformat(),
         "translated": translated,
         "source_stats": source_stats,
+        "skipped_seen_count": skipped_seen,
         "count": len(selected),
         "categories": [
             {"key": key, "label": label, "emoji": emoji} for key, label, emoji in CATEGORIES
@@ -1196,6 +1292,9 @@ def main(argv: list[str] | None = None) -> int:
     out_json = Path(args.output_json)
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if not args.no_update_seen and selected:
+        save_seen_papers(seen_path, seen, selected)
 
     if args.reports_dir:
         rep_dir = Path(args.reports_dir)
@@ -1212,7 +1311,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"Collected {len(selected)} papers for {target_date.isoformat()} "
         f"(HighIF-RSS={source_stats['high_if_rss']}, OpenAlex={source_stats['openalex']}, "
-        f"HF={source_stats['hf']}, arXiv={source_stats['arxiv']}, translated={translated})."
+        f"HF={source_stats['hf']}, arXiv={source_stats['arxiv']}, skipped_seen={skipped_seen}, translated={translated})."
     )
     return 0
 
