@@ -1238,6 +1238,36 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+MONTHLY_ENTRY_RE = re.compile(r"<!-- entry: (\d{4}-\d{2}-\d{2}) -->\n(.*?)\n<!-- /entry -->", re.S)
+MONTHLY_REPORT_TITLE = "毎朝のAI論文ダイジェスト"
+
+
+def update_monthly_report(rep_dir: Path, target_date: dt.date, md_text: str) -> Path:
+    """月次ファイル reports/YYYY-MM.md を更新する（最新日付を先頭・同日は上書き）。"""
+    path = rep_dir / f"{target_date:%Y-%m}.md"
+    entries: dict[str, str] = {}
+    if path.exists():
+        for m in MONTHLY_ENTRY_RE.finditer(path.read_text(encoding="utf-8")):
+            entries[m.group(1)] = m.group(2)
+    entries[target_date.isoformat()] = md_text.strip()
+    header = f"# {MONTHLY_REPORT_TITLE}（{target_date.year}年{target_date.month}月）\n\n月次アーカイブ（最新日付を先頭に挿入）\n"
+    blocks = [
+        f"<!-- entry: {d} -->\n{entries[d]}\n<!-- /entry -->"
+        for d in sorted(entries, reverse=True)
+    ]
+    path.write_text(header + "\n\n---\n\n".join([""] + blocks) + "\n", encoding="utf-8")
+    return path
+
+
+def migrate_daily_reports_to_monthly(rep_dir: Path) -> list[Path]:
+    """既存の日次レポート reports/YYYY-MM-DD.md を月次ファイルへ統合する（日次は残す）。"""
+    touched: set[Path] = set()
+    for f in sorted(rep_dir.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md")):
+        d = dt.date.fromisoformat(f.stem)
+        touched.add(update_monthly_report(rep_dir, d, f.read_text(encoding="utf-8")))
+    return sorted(touched)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.date:
@@ -1300,6 +1330,7 @@ def main(argv: list[str] | None = None) -> int:
         rep_dir = Path(args.reports_dir)
         rep_dir.mkdir(parents=True, exist_ok=True)
         (rep_dir / f"{target_date.isoformat()}.md").write_text(markdown, encoding="utf-8")
+        update_monthly_report(rep_dir, target_date, markdown)
         (rep_dir / "latest.md").write_text(markdown, encoding="utf-8")
 
     if args.github_summary:
