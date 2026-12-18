@@ -1,59 +1,59 @@
-# 📚 毎朝のAI論文ダイジェスト（2026-12-18）
+# 📚 毎朝のAI論文ダイジェスト（2026-12-19）
 
-- **選定本数**: 15本（候補総数: 高IF査読誌 68件 [RSS 37 / OpenAlex 31] / HF Daily Papers 128件 / arXiv 60件）
+- **選定本数**: 15本（候補総数: 高IF査読誌 71件 [RSS 38 / OpenAlex 33] / HF Daily Papers 141件 / arXiv 60件）
 - **ランキング基準**: 統合インパクトスコア順（高IF査読誌IF ＋ HF Upvotes / GitHub Stars ＋ トップ学会・研究機関評価）
 
 ## 🏆 総合インパクト TOP 3 ハイライト
 
 | 順位 | 分野 | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | リンク |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | 🤖 AIエージェント・コーディング・ツール活用 | [**自律的な開発と進化を通じた累積的エージェントスキル生成**](https://www.nature.com/articles/s42256-026-01350-5.pdf)<br>*Cumulative agentic skill creation through autonomous development and evolution* | LLMのツール利用パラダイムにおける適応性と拡張性の限界を解決するため、継続的学習と自己反省のメタスキルを備えた自己進化型エージェントフレームワーク「CASCADE」を提案した。ウェブ検索やコード抽出を活用して複雑な外部ツールをマスターし、材料科学や化学のベンチマークにおいて極めて高い成功率を達成した。 | IF相当 36.5 (Nature Machine Intelligence) / 機関: Lawrence Berkeley National Laboratory / 被引用 64 / 統合スコア 72.0 | [本文PDF](https://www.nature.com/articles/s42256-026-01350-5.pdf)<br>[詳細](https://doi.org/10.1038/s42256-026-01350-5) |
-| 2 | 🔬 ロボティクス・科学AI・実世界応用 | [**多ドメインタンパク質および複合体のためのコンフォメーション・アンサンブル予測**](https://doi.org/10.1038/s41586-026-11440-4)<br>*Conformational ensemble prediction for multidomain proteins and complexes* | 深層学習における折り畳み領域と不規則領域の多様性予測の困難さを解決するため、混合専門家アーキテクチャをフローマッチングに統合した生成フレームワーク「IDPFold2」を開発した。これにより、多ドメインタンパク質のコンフォメーション不均一性を正確にモデル化し、実験観測への高い適合性を示した。 | IF相当 21.6 (Nature) / 機関: Shanghai Jiao Tong University / 被引用 14 / 統合スコア 66.6 | [本文](https://doi.org/10.1038/s41586-026-11440-4) |
-| 3 | 🔬 ロボティクス・科学AI・実世界応用 | [**現在の検証慣行が外科用AIの開発を損ねる**](https://www.nature.com/articles/s41551-026-01841-1.pdf)<br>*Current validation practice undermines surgical AI development* | 外科用AIの臨床応用が遅れている原因である不十分な検証手法の問題を解決するため、国際専門家とのDelphi法を通じて検証における落とし穴の包括的なカタログを提示した。時空間データの構造を無視することが誤った結果をもたらすことを示し、厳格な検証のためのベストプラクティスを提案した。 | IF相当 21.6 (Nature Biomedical Engineering) / 機関: German Cancer Research Center / 被引用 14 / 統合スコア 66.6 | [本文PDF](https://www.nature.com/articles/s41551-026-01841-1.pdf)<br>[詳細](https://doi.org/10.1038/s41551-026-01841-1) |
+| 1 | 🧠 LLM・推論・基盤モデル | [**ブリーフィング・チャット：2027年のAIはどうなるか？**](https://www.nature.com/articles/d41586-026-04172-y)<br>*Briefing Chat: What's in store for AI in 2027?* | NeurIPSカンファレンスの科学者たちへのインタビューを基に、翌年のAI分野の動向や予測について報じている。専門家の見解を共有することで、AI研究の今後の展望を明らかにしている。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | [本文](https://www.nature.com/articles/d41586-026-04172-y) |
+| 2 | 🛡️ 安全性・アライメント・評価・社会影響 | [**世界最大の機械学習カンファレンスにおける5つのAI発見**](https://www.nature.com/articles/d41586-026-04106-8)<br>*Five AI discoveries from the world’s biggest machine-learning conference* | 透かしやランダムな文字の挿入が、モデル出力の精度に影響を与えることを明らかにしている。大規模な機械学習の現場における新たな技術的発見やその影響を示した。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | [本文](https://www.nature.com/articles/d41586-026-04106-8) |
+| 3 | 🔬 ロボティクス・科学AI・実世界応用 | [**Anthropic社が数百のAI生物学「推論」を発表――検証に1億ドルを提供**](https://www.nature.com/articles/d41586-026-04156-y)<br>*Anthropic releases hundreds of AI biology ‘conjectures’ — and offers $100 million for testing them* | 実験による確認はまだだが計算機的証拠に裏付けられたAI生成の洞察を公開した。AIによる生物学的仮説の検証を促進するため、大規模な資金提供を行う取り組みである。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | [本文](https://www.nature.com/articles/d41586-026-04156-y) |
 
 ## 📂 分野別 AI論文一覧（各分野内・インパクト順）
 
-### 🧠 LLM・推論・基盤モデル（3本）
+### 🧠 LLM・推論・基盤モデル（4本）
 
 | # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | [**2027年の科学：今後1年間に注目すべき発見**](https://www.nature.com/articles/d41586-026-03975-3)<br>*Science in 2027: the discoveries to watch for in the coming year* | AIの進歩、画期的な新薬、日食など、今後の研究を形作る動向について展望をまとめた。科学技術の未来における重要なマイルストーンや注目のブレイクスルーを紹介している。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | 2026-12-17 / Nature | [本文](https://www.nature.com/articles/d41586-026-03975-3) |
-| 2 | [**Cosmos-Latent-Policy：動画基盤モデルは潜在空間における行動方策学習者である**](https://arxiv.org/pdf/2612.23913)<br>*Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space* | 動画生成を行わずに効率的なロボット制御を実現するため、凍結された動画ワールドモデル内に軽量な潜在ゲートウェイと行動エキスパートを組み込んだ「Cosmos-Latent-Policy」を提案した。シミュレーションおよび現実世界において優れた制御性能を達成した。 | HF Upvotes 31 / 機関: NVIDIA / 統合スコア 28.5 | 2026-12-15 | [本文PDF](https://arxiv.org/pdf/2612.23913)<br>[詳細](https://arxiv.org/abs/2612.23913) |
-| 3 | [**過去と現在の調和：補完的なオンポリシー自己蒸留によるストリーミング動画理解**](https://arxiv.org/pdf/2612.26075)<br>*Harmonizing Past and Present: Streaming Video Understanding via Complementary On-Policy Self-Distillation* | 固定メモリ条件下でのストリーミング動画理解の課題を解決するため、過去とリアルタイムの教師モデルの知識を統合した「StreamDuo」を提案した。補完的なオンポリシー自己蒸留により、効率的かつ高精度な動画認識を実現した。 | HF Upvotes 41 / GitHub ★30 / 統合スコア 27.0 | 2026-12-16 | [本文PDF](https://arxiv.org/pdf/2612.26075)<br>[詳細](https://arxiv.org/abs/2612.26075) |
+| 1 | [**ブリーフィング・チャット：2027年のAIはどうなるか？**](https://www.nature.com/articles/d41586-026-04172-y)<br>*Briefing Chat: What's in store for AI in 2027?* | NeurIPSカンファレンスの科学者たちへのインタビューを基に、翌年のAI分野の動向や予測について報じている。専門家の見解を共有することで、AI研究の今後の展望を明らかにしている。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | 2026-12-18 / Nature | [本文](https://www.nature.com/articles/d41586-026-04172-y) |
+| 2 | [**AIが乱数生成器で作られたとみられるデータを伴う数百の論文を指摘**](https://www.nature.com/articles/d41586-026-04116-6)<br>*AI flags hundreds of papers with data seemingly created by random number generators* | 大規模なAIを用いた文献調査により、研究の信頼性や論文の監査手法に関する懸念が浮き彫りになった。データの不正や自動生成された論文を発見する上でAIが果たす役割を示している。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | 2026-12-17 / Nature | [本文](https://www.nature.com/articles/d41586-026-04116-6) |
+| 3 | [**AIゾンビの台頭**](https://www.science.org/doi/abs/10.1126/science.aem6133?af=R)<br>*Rise of the AI zombies* | AI技術の急速な発展に伴い発生する、制御不能あるいは自律的に増殖・動作する不要なAIシステムやプロセス（ゾンビ）の問題について警鐘を鳴らしている。現代のAIエコシステムにおける新たなリスクを浮き彫りにした。 | IF相当 44.7 (Science) / 統合スコア 57.0 | 2026-12-17 / Science | [本文](https://www.science.org/doi/abs/10.1126/science.aem6133?af=R) |
+| 4 | [**文脈内学習としての深さプルーニング復元のリハーサル**](https://arxiv.org/pdf/2612.29360)<br>*In-Context Learning as a Rehearsal of Recovery for Depth Pruning* | トランスフォーマーブロックの削除が文脈内学習に与える影響に基づいて評価を行うことで、言語モデルおよび視覚言語モデルの深さプルーニング（軽量化）の選択と品質向上を実現した。 | HF Upvotes 10 / GitHub ★1 / 採択/掲載: ICLR / 統合スコア 29.6 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.29360)<br>[詳細](https://arxiv.org/abs/2612.29360) |
 
-### 🤖 AIエージェント・コーディング・ツール活用（1本）
-
-| # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | [**自律的な開発と進化を通じた累積的エージェントスキル生成**](https://www.nature.com/articles/s42256-026-01350-5.pdf)<br>*Cumulative agentic skill creation through autonomous development and evolution* | LLMのツール利用パラダイムにおける適応性と拡張性の限界を解決するため、継続的学習と自己反省のメタスキルを備えた自己進化型エージェントフレームワーク「CASCADE」を提案した。ウェブ検索やコード抽出を活用して複雑な外部ツールをマスターし、材料科学や化学のベンチマークにおいて極めて高い成功率を達成した。 | IF相当 36.5 (Nature Machine Intelligence) / 機関: Lawrence Berkeley National Laboratory / 被引用 64 / 統合スコア 72.0 | 2026-12-16 / Nature Machine Intelligence | [本文PDF](https://www.nature.com/articles/s42256-026-01350-5.pdf)<br>[詳細](https://doi.org/10.1038/s42256-026-01350-5) |
-
-### 🎨 マルチモーダル・画像・動画・音声（3本）
+### 🤖 AIエージェント・コーディング・ツール活用（2本）
 
 | # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | [**少数ステップ自己回帰型動画生成のための因果的並列デコーディング蒸留**](https://arxiv.org/pdf/2612.27215)<br>*Causal Parallel Decoding Distillation for Few-Step Autoregressive Video Generation* | 自己回帰型動画拡散モデルの品質と多様性を向上させるため、単段階の蒸留手法「Causal PDD」を提案した。学習可能なKVコンプレッサーとセレクターを用いて、リアルタイム性を維持しながら長期間の一貫性を改善した。 | HF Upvotes 14 / GitHub ★1155 / 機関: NVIDIA / 統合スコア 32.6 | 2026-12-16 | [本文PDF](https://arxiv.org/pdf/2612.27215)<br>[詳細](https://arxiv.org/abs/2612.27215) |
-| 2 | [**DeFormer：4ステムを超える潜在空間ベースの音楽音源分離**](https://arxiv.org/pdf/2612.27220)<br>*DeFormer: Latent-Based Music Source Separation Beyond Four Stems* | 音楽の混合音を12の楽器グループに分離する課題において、クロスソース相互作用とスパース・偏った教師あり学習を組み合わせた手法「DeFormer」を提案した。従来のベースラインと比較して客観的および主観的なパフォーマンスを向上させた。 | HF Upvotes 13 / GitHub ★11 / 機関: Meta Llama / 統合スコア 29.1 | 2026-12-16 | [本文PDF](https://arxiv.org/pdf/2612.27220)<br>[詳細](https://arxiv.org/abs/2612.27220) |
-| 3 | [**試行錯誤を超えて：信頼性の高いオムニモーダル動画生成へのパラダイムシフト**](https://arxiv.org/pdf/2612.25958)<br>*Beyond Trial and Error: A Paradigm Shift toward Reliable Omni-Modal Video Generation* | 単一のバックボーンでテキスト、画像、マルチモーダル参照から長尺・高解像度の動画生成と編集をネイティブに行う「PixVerse-Omni」を提案した。効率的なスパースアテンション機構と最適化された推論スタックにより、画質を維持しつつ計算コストを大幅に削減した。 | HF Upvotes 54 / GitHub ★12 / 統合スコア 28.1 | 2026-12-16 | [本文PDF](https://arxiv.org/pdf/2612.25958)<br>[詳細](https://arxiv.org/abs/2612.25958) |
+| 1 | [**自動機械学習：モデル中心の最適化からAIワークフローの自動化へ**](https://doi.org/10.1145/3874850)<br>*Automated Machine Learning: From Model-Centric Optimization to AI Workflow Automation* | 機械学習の設定や最適化を自動化するAutoMLの現状と発展について包括的な調査を行った。モデル単体の最適化から、プロンプトやツールを含む完全なAI研究ワークフローの自動化へと焦点を広げている。 | IF相当 58.3 (ACM Computing Surveys) / 機関: Tsinghua University / 被引用 635 / 統合スコア 56.0 | 2026-12-17 / ACM Computing Surveys | [本文](https://doi.org/10.1145/3874850) |
+| 2 | [**AutoCV-Bench：フロンティアモデルは自律的にコンピュータビジョン問題を解決できるか？**](https://arxiv.org/pdf/2612.29408)<br>*AutoCV-Bench: Can Frontier Models Autonomously Solve Computer Vision Problems?* | フロンティアモデルがデプロイ可能なコンピュータビジョンシステムを自律構築できるかを評価するベンチマーク「AutoCV-Bench」を提案した。多くのタスクでモデルが人間の専門家レベルの基準に到達することを示した。 | HF Upvotes 38 / GitHub ★32 / 統合スコア 30.6 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.29408)<br>[詳細](https://arxiv.org/abs/2612.29408) |
+
+### 🎨 マルチモーダル・画像・動画・音声（1本）
+
+| # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | [**何を信頼し、何を学ぶか：自己進化型の大規模マルチモーダルモデルのための根拠に基づく学習カリキュラム**](https://arxiv.org/pdf/2612.29446)<br>*What to Trust, What to Learn: A Grounded Learning Curriculum for Self-Evolving Large Multimodal Models* | 自己進化型マルチモーダルモデルにおけるプロポーザとソルバーの協調学習におけるバイアスやエラーの伝播という課題を解決した。視覚的証拠に裏付けられた根拠に基づく学習カリキュラムを導入し、自己報酬シグナルの信頼性と学習効率を向上させた。 | HF Upvotes 4 / GitHub ★5 / 採択/掲載: ICLR / 統合スコア 25.4 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.29446)<br>[詳細](https://arxiv.org/abs/2612.29446) |
 
 ### ⚡ 推論最適化・ハードウェア・効率計算（2本）
 
 | # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | [**大規模コードモデルのためのパラメータ効率の良いファインチューニングに関する体系的文献レビュー**](https://doi.org/10.1145/3796522)<br>*A Systematic Literature Review of Parameter-Efficient Fine-Tuning for Large Code Models* | コード生成AIモデルの学習と調整における膨大な計算コストの課題に対処するため、パラメータ効率的ファインチューニング（PEFT）の適用に関する体系的文献レビューを実施した。28本の論文を分析し、タスクの種類や効率性への影響に基づいた包括的な分類体系を構築した。 | IF相当 14.4 (ACM Transactions on Software Engineering and Methodology) / 被引用 19 / 統合スコア 43.3 | 2026-12-16 / ACM Transactions on Software Engineering and Methodology | [本文](https://doi.org/10.1145/3796522) |
-| 2 | [**BOXBOX：長期的なパフォーマンス最適化のための再帰的ハーネス自己改善**](https://arxiv.org/pdf/2611.09218)<br>*BOXBOX: Recursive Harness Self-Improvement for Long-Running Performance Optimization* | 長時間のオープンエンドなソフトウェア最適化タスクにおいて、エージェントがタスク固有の経験を活用して自身のハーネスを動的に改善する「BOXBOX」を提案した。実行コンテキストを維持しながらハーネスの改訂とホットリロードを行い、従来手法よりも効率的な高速化を実現した。 | HF Upvotes 27 / 機関: Microsoft Research / 統合スコア 27.7 | 2026-12-14 | [本文PDF](https://arxiv.org/pdf/2611.09218)<br>[詳細](https://arxiv.org/abs/2611.09218) |
+| 1 | [**疎な専門家を活用した、効率的かつ効果的で解釈可能なタンパク質言語モデル**](https://www.nature.com/articles/s41592-026-03411-4)<br>*An efficient, effective and interpretable protein language model using sparse experts* | 各アミノ酸に対してパラメータの28%のみを使用する1600億パラメータのタンパク質言語モデル「ProteinMoE」を開発した。従来の高密度モデルに比べ最大3倍高速に動作し、2,800以上のタスクで優れた性能を達成した。 | IF相当 36.1 (Nature Methods) / 統合スコア 57.0 | 2026-12-17 / Nature Methods | [本文](https://www.nature.com/articles/s41592-026-03411-4) |
+| 2 | [**ESPA：コンシューマーデバイス上で兆パラメータモデルを駆動する効率的かつセキュアなパーソナルアシスタント**](https://arxiv.org/pdf/2612.29160)<br>*ESPA: An Efficient and Secure Personal Assistant Powered by Trillion-Parameter Models on Consumer Devices* | メモリ、計算、コンテキスト処理を共同最適化することで、大規模言語モデルをプライバシーを保護しつつコンシューマーデバイス上でローカルに実行可能にした。 | HF Upvotes 61 / GitHub ★20 / 統合スコア 29.3 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.29160)<br>[詳細](https://arxiv.org/abs/2612.29160) |
 
-### 🔬 ロボティクス・科学AI・実世界応用（3本）
-
-| # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
-| :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | [**多ドメインタンパク質および複合体のためのコンフォメーション・アンサンブル予測**](https://doi.org/10.1038/s41586-026-11440-4)<br>*Conformational ensemble prediction for multidomain proteins and complexes* | 深層学習における折り畳み領域と不規則領域の多様性予測の困難さを解決するため、混合専門家アーキテクチャをフローマッチングに統合した生成フレームワーク「IDPFold2」を開発した。これにより、多ドメインタンパク質のコンフォメーション不均一性を正確にモデル化し、実験観測への高い適合性を示した。 | IF相当 21.6 (Nature) / 機関: Shanghai Jiao Tong University / 被引用 14 / 統合スコア 66.6 | 2026-12-16 / Nature | [本文](https://doi.org/10.1038/s41586-026-11440-4) |
-| 2 | [**現在の検証慣行が外科用AIの開発を損ねる**](https://www.nature.com/articles/s41551-026-01841-1.pdf)<br>*Current validation practice undermines surgical AI development* | 外科用AIの臨床応用が遅れている原因である不十分な検証手法の問題を解決するため、国際専門家とのDelphi法を通じて検証における落とし穴の包括的なカタログを提示した。時空間データの構造を無視することが誤った結果をもたらすことを示し、厳格な検証のためのベストプラクティスを提案した。 | IF相当 21.6 (Nature Biomedical Engineering) / 機関: German Cancer Research Center / 被引用 14 / 統合スコア 66.6 | 2026-12-16 / Nature Biomedical Engineering | [本文PDF](https://www.nature.com/articles/s41551-026-01841-1.pdf)<br>[詳細](https://doi.org/10.1038/s41551-026-01841-1) |
-| 3 | [**生成的人果実的テストは言語神経科学におけるデータ駆動型モデルと科学理論を橋渡しする**](https://www.nature.com/articles/s41593-026-02526-3.pdf)<br>*Generative causal testing bridges data-driven models and scientific theories in language neuroscience* | 大規模言語モデル（LLM）の脳活動予測における不透明性を解決するため、予測モデルから脳の言語選択性の自然言語説明を生成し検証するフレームワーク「Generative Causal Testing (GCT)」を提案した。脳の特定領域における選択性を解釈し、データ駆動型モデルと科学的仮説のギャップを埋めることに成功した。 | IF相当 18.2 (Nature Neuroscience) / 機関: The University of Texas at Austin / 被引用 17 / 統合スコア 64.4 | 2026-12-16 / Nature Neuroscience | [本文PDF](https://www.nature.com/articles/s41593-026-02526-3.pdf)<br>[詳細](https://doi.org/10.1038/s41593-026-02526-3) |
-
-### 🛡️ 安全性・アライメント・評価・社会影響（3本）
+### 🔬 ロボティクス・科学AI・実世界応用（2本）
 
 | # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| 1 | [**コードインテリジェンスにおける大規模言語モデルのベンチマーク環境の調査**](https://doi.org/10.1145/3800957)<br>*Surveying the Benchmarking Landscape of Large Language Models in Code Intelligence* | コードインテリジェンス分野におけるLLMの急速な発展に伴い、その能力を適切に評価するためのベンチマークの現状を調査した。2020年から2025年までの142本の論文を分析し、タスクの網羅性、データセットの特性、パフォーマンス指標に関する包括的なレビューを提供した。 | IF相当 14.4 (ACM Transactions on Software Engineering and Methodology) / 被引用 18 / 統合スコア 43.3 | 2026-12-16 / ACM Transactions on Software Engineering and Methodology | [本文](https://doi.org/10.1145/3800957) |
-| 2 | [**今重要なことは何か？マルチターン型人間・AIインタラクションにおけるアテンションの不整合の解明**](https://arxiv.org/pdf/2612.11568)<br>*What Matters Right Now? Unpacking Attention Misalignment in Multi-Turn Human-AI Interaction* | アシスタントの応答におけるユーザーの即時的な関心の予測の難しさを克服するため、対話のターン数を削減しタスク完了を改善する手法について分析した。予測される焦点をあらかじめ提示することが対話効率の向上につながることを示した。 | HF Upvotes 98 / GitHub ★55 / 統合スコア 33.1 | 2026-12-07 | [本文PDF](https://arxiv.org/pdf/2612.11568)<br>[詳細](https://arxiv.org/abs/2612.11568) |
-| 3 | [**Embodied-SafeWorld：身にまとうAIにおける人間中心の安全性に関する包括的ベンチマーク**](https://arxiv.org/pdf/2612.21936)<br>*Embodied-SafeWorld: A Comprehensive Benchmark for Human-Centric Safety in Embodied AI* | ロボット工学の従来の機械中心の安全性評価の限界を克服するため、人間に害を及ぼさないことに焦点を当てた人間中心の安全性を提唱した。危険なシナリオを合成するパイプラインとシミュレーション環境「Embodied-SafeWorld」を構築し、多様なリスクカテゴリに対する包括的な評価を実現した。 | HF Upvotes 192 / 統合スコア 30.0 | 2026-12-14 | [本文PDF](https://arxiv.org/pdf/2612.21936)<br>[詳細](https://arxiv.org/abs/2612.21936) |
+| 1 | [**Anthropic社が数百のAI生物学「推論」を発表――検証に1億ドルを提供**](https://www.nature.com/articles/d41586-026-04156-y)<br>*Anthropic releases hundreds of AI biology ‘conjectures’ — and offers $100 million for testing them* | 実験による確認はまだだが計算機的証拠に裏付けられたAI生成の洞察を公開した。AIによる生物学的仮説の検証を促進するため、大規模な資金提供を行う取り組みである。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | 2026-12-17 / Nature | [本文](https://www.nature.com/articles/d41586-026-04156-y) |
+| 2 | [**身体性流動性知能のベンチマーク**](https://arxiv.org/pdf/2612.29393)<br>*Benchmarking Embodied Fluid Intelligence* | 馴染みのない3D環境から一人称視点でタスク構造を推論・実行する能力（身体性流動性知能）を評価するベンチマーク「Flint」を提案した。6か月の間にフロンティアモデルの成功率が劇的に向上し、人間の平均に匹敵するレベルに達したことを示した。 | HF Upvotes 6 / 採択/掲載: ICLR / 機関: Apple / 統合スコア 32.1 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.29393)<br>[詳細](https://arxiv.org/abs/2612.29393) |
+
+### 🛡️ 安全性・アライメント・評価・社会影響（4本）
+
+| # | タイトル（クリックで本文へ） | 要点 | インパクト根拠 | 公開日 / 掲載誌 | リンク |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| 1 | [**世界最大の機械学習カンファレンスにおける5つのAI発見**](https://www.nature.com/articles/d41586-026-04106-8)<br>*Five AI discoveries from the world’s biggest machine-learning conference* | 透かしやランダムな文字の挿入が、モデル出力の精度に影響を与えることを明らかにしている。大規模な機械学習の現場における新たな技術的発見やその影響を示した。 | IF相当 50.5 (Nature) / 統合スコア 57.0 | 2026-12-18 / Nature | [本文](https://www.nature.com/articles/d41586-026-04106-8) |
+| 2 | [**WorldAtlas：世界知能に向けた統合型の大規模世界生成ベンチマーク**](https://arxiv.org/pdf/2612.29238)<br>*WorldAtlas: A Unified Large-Scale Benchmark for World Generation toward World Intelligence* | 多様なパラダイムで評価されていた世界生成モデルを統一的に評価するため、大規模なベンチマーク「WorldAtlas」を提案した。視点や時間を通じて持続し、物理法則に従う世界の生成能力を多角的に測定する。 | HF Upvotes 56 / GitHub ★175 / 統合スコア 30.4 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.29238)<br>[詳細](https://arxiv.org/abs/2612.29238) |
+| 3 | [**AASIST4：基盤モデル、データ、ベンチマークにまたがる音声ディープフェイク検出の大規模研究**](https://arxiv.org/pdf/2612.23279)<br>*AASIST4: A Large-Scale Study of Speech Deepfake Detection across Foundation Models, Data and Benchmarks* | 未知の生成器や言語に対して脆弱だった音声ディープフェイク検出の汎用性を高めた「AASIST4」を提案した。2万6千時間の多言語データで訓練され、多様なベンチマークで従来を大きく上回る低エラー率を達成した。 | HF Upvotes 333 / 統合スコア 30.0 | 2026-12-14 | [本文PDF](https://arxiv.org/pdf/2612.23279)<br>[詳細](https://arxiv.org/abs/2612.23279) |
+| 4 | [**ARC-AGI-3D：シミュレートされた3D環境における抽象的目標からのタスク実行のベンチマーク**](https://arxiv.org/pdf/2612.28817)<br>*ARC-AGI-3D: Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments* | 3D環境での視覚的インタラクションを通じて、エージェントが抽象的な目標からどの程度タスクを実行できるかを評価する物理ベースのベンチマーク「ARC-AGI-3D」を提案した。認知的意思決定とオープンな制御インターフェースを通じてエージェントの推論や計画能力を検証している。 | HF Upvotes 69 / GitHub ★2 / 統合スコア 28.5 | 2026-12-17 | [本文PDF](https://arxiv.org/pdf/2612.28817)<br>[詳細](https://arxiv.org/abs/2612.28817) |
