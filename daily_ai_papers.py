@@ -659,21 +659,34 @@ def fetch_arxiv_papers(target_date: dt.date, max_results: int = 60, lookback_day
 
 def merge_papers(paper_lists: list[list[Paper]]) -> list[Paper]:
     """Deduplicate and merge metadata across HF, OpenAlex, and arXiv."""
+    from difflib import SequenceMatcher
+
     merged: list[Paper] = []
     by_arxiv: dict[str, Paper] = {}
     by_doi: dict[str, Paper] = {}
     by_title: dict[str, Paper] = {}
+    by_url: dict[str, Paper] = {}
+    title_entries: list[tuple[str, Paper]] = []
 
     for plist in paper_lists:
         for p in plist:
             t_key = normalize_title_key(p.title)
+            u_key = normalize_url_key(p.url) if p.url else ""
             existing: Paper | None = None
             if p.arxiv_id and p.arxiv_id in by_arxiv:
                 existing = by_arxiv[p.arxiv_id]
             elif p.doi and p.doi in by_doi:
                 existing = by_doi[p.doi]
+            elif u_key and u_key in by_url:
+                existing = by_url[u_key]
             elif t_key and t_key in by_title:
                 existing = by_title[t_key]
+            elif t_key and len(t_key) >= 20:
+                for prev_key, prev_paper in title_entries:
+                    if abs(len(t_key) - len(prev_key)) <= max(8, int(max(len(t_key), len(prev_key)) * 0.2)):
+                        if SequenceMatcher(None, t_key, prev_key).ratio() >= 0.88:
+                            existing = prev_paper
+                            break
 
             if existing is None:
                 merged.append(p)
@@ -681,8 +694,11 @@ def merge_papers(paper_lists: list[list[Paper]]) -> list[Paper]:
                     by_arxiv[p.arxiv_id] = p
                 if p.doi:
                     by_doi[p.doi] = p
+                if u_key:
+                    by_url[u_key] = p
                 if t_key:
                     by_title[t_key] = p
+                    title_entries.append((t_key, p))
             else:
                 for s in p.sources:
                     if s not in existing.sources:
@@ -1013,10 +1029,23 @@ def enrich_with_llm(papers: list[Paper]) -> bool:
         parsed = json.loads(cleaned)
         if not isinstance(parsed, list):
             return False
+        seen_indices: set[int] = set()
+        seen_ja_titles: set[str] = set()
         for entry in parsed:
+            if not isinstance(entry, dict):
+                continue
             idx = entry.get("idx")
-            if isinstance(idx, int) and 0 <= idx < len(papers):
-                papers[idx].title_ja = clean_whitespace(str(entry.get("title_ja") or ""))
+            if isinstance(idx, int) and not isinstance(idx, bool) and 0 <= idx < len(papers):
+                if idx in seen_indices:
+                    continue
+                seen_indices.add(idx)
+                ja_t = clean_whitespace(str(entry.get("title_ja") or ""))
+                ja_key = normalize_title_key(ja_t) if ja_t else ""
+                if ja_key and ja_key in seen_ja_titles:
+                    continue
+                if ja_key:
+                    seen_ja_titles.add(ja_key)
+                papers[idx].title_ja = ja_t
                 papers[idx].summary_ja = clean_whitespace(str(entry.get("summary_ja") or ""))
         return True
     except Exception as exc:
